@@ -202,6 +202,8 @@ export default function App() {
           Ammora SDK {`0.3.9`} · chain {chain.id} · testnet only
         </span>
         <span>
+          built by <a href="https://x.com/0xmratoz" target="_blank" rel="noreferrer">@0xmratoz</a>
+          {" · "}
           <a href="https://docs.ammora.org/" target="_blank" rel="noreferrer">docs</a>
           {" · "}
           <a href="https://ammora.org/builders" target="_blank" rel="noreferrer">builders</a>
