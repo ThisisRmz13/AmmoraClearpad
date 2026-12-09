@@ -85,21 +85,27 @@ export const LaunchCard = ({ data }: { data: CardData }) => {
         The rest is split {pct(c.creatorShareOfNonProtocolBps)} / {pct(partnerBps)} between the token creator and the
         partner recipient.
       </p>
-      <table className="fee">
-        <thead>
-          <tr><th>Recipient</th><th>Share of fee</th><th>Address</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Protocol</td><td>{pct(data.policy.protocolTradingFeeShareBps)}</td><td><Mono>{short(data.policy.protocolTreasury)}</Mono></td></tr>
-          <tr><td>Creator (whoever launches)</td><td>{pct(Number(data.launchSplit.creatorFee))}</td><td>set when the launch is created</td></tr>
-          <tr><td>Partner</td><td>{pct(Number(data.launchSplit.partnerFee))}</td><td><Mono>{short(c.partnerRecipient)}</Mono></td></tr>
-          <tr>
-            <td>Referral (only if used)</td>
-            <td>{pct(Number(data.launchSplitReferral.referralFee))}</td>
-            <td>paid out of the protocol share</td>
-          </tr>
-        </tbody>
-      </table>
+      <div className="fee-split">
+        <div><b>{pct(data.policy.protocolTradingFeeShareBps)}</b><small>Protocol</small></div>
+        <div><b>{pct(Number(data.launchSplit.creatorFee))}</b><small>Creator</small></div>
+        <div>
+          <b>{pct(Number(data.launchSplit.partnerFee))}</b>
+          <small>Partner</small>
+          <em className="fee-addr">{c.partnerRecipient}</em>
+        </div>
+      </div>
+      <div className="fee-bar">
+        <i className="seg-protocol" style={{ width: `${data.policy.protocolTradingFeeShareBps / 100}%` }} />
+        <i className="seg-creator" style={{ width: `${Number(data.launchSplit.creatorFee) / 100}%` }} />
+        <i className="seg-partner" style={{ width: `${Number(data.launchSplit.partnerFee) / 100}%` }} />
+        <i className="seg-referral" style={{ width: `${Number(data.launchSplitReferral.referralFee) / 100}%` }} />
+      </div>
+      <div className="fee-legend">
+        <span><i className="seg-protocol" />{pct(data.policy.protocolTradingFeeShareBps)} protocol · {short(data.policy.protocolTreasury)}</span>
+        <span><i className="seg-creator" />{pct(Number(data.launchSplit.creatorFee))} creator · set at launch</span>
+        <span><i className="seg-partner" />{pct(Number(data.launchSplit.partnerFee))} partner · {short(c.partnerRecipient)}</span>
+        <span><i className="seg-referral" />{pct(Number(data.launchSplitReferral.referralFee))} referral unless used</span>
+      </div>
 
       <h3>After graduation</h3>
       <div className="sub">
