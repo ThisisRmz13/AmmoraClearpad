@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Address } from "viem";
 import { chain, fmt, pct, short, addrUrl } from "./lib/chain";
 import { listConfigs, loadCard, type Card as CardData, type ConfigSummary } from "./lib/data";
@@ -23,6 +23,8 @@ export default function App() {
   const [cardError, setCardError] = useState<string>();
   const [curveInput, setCurveInput] = useState("");
   const [curve, setCurve] = useState<Address>();
+  const [listOpen, setListOpen] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     listConfigs()
@@ -43,6 +45,22 @@ export default function App() {
   }, [selected, wallet.address]);
 
   const summary = useMemo(() => configs?.find((c) => c.id === selected), [configs, selected]);
+
+  useEffect(() => {
+    if (!listOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setListOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [listOpen]);
+
+  // On phones the list is a drawer: close it, then bring the launch card into view.
+  const selectConfig = (id: bigint) => {
+    setSelected(id);
+    setListOpen(false);
+    if (window.matchMedia("(max-width: 900px)").matches) {
+      requestAnimationFrame(() => cardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    }
+  };
 
   const openCurve = (value: string) => {
     const value2 = value.trim();
@@ -88,41 +106,53 @@ export default function App() {
       {error && <Note tone="warn">{error}</Note>}
 
       {tab === "launch" && (
-        <div className="split">
-          <div className="stack">
-            <Card title="Launch Configs" aside={<Pill tone="muted">{configs ? `${configs.length} shown` : "…"}</Pill>}>
-              {!configs && <Note tone="info">Reading the Config registry…</Note>}
-              <div className="configs">
-                {configs?.map((c) => (
-                  <button
-                    key={c.id.toString()}
-                    className={`config${c.id === selected ? " on" : ""}`}
-                    onClick={() => setSelected(c.id)}
-                  >
-                    <span className="config-id">#{c.id.toString()}</span>
-                    <span className="config-meta">
-                      <Mono>{fmt(c.graduationQuote, 18)}</Mono> to graduate · creator {pct(c.creatorShareBps)}
-                    </span>
-                    <span className="config-tags">
-                      {c.blocked ? <Pill tone="warn">blocked</Pill> : c.enabled ? <Pill tone="ok">enabled</Pill> : <Pill tone="muted">disabled</Pill>}
-                      {c.migrationMode === 0 ? <Pill tone="muted">concentrated</Pill> : <Pill tone="muted">compounding</Pill>}
-                    </span>
-                  </button>
-                ))}
-              </div>
-              <p className="tiny">
-                Config #6 is disabled and cannot fund graduation. Use Config #10. Everything on this page is read live
-                from the registry and fee policy.
-              </p>
-            </Card>
-          </div>
+        <>
+          <button
+            className="configs-toggle"
+            aria-expanded={listOpen}
+            aria-controls="configs"
+            onClick={() => setListOpen((open) => !open)}
+          >
+            <span>{listOpen ? "Close configs" : `Launch Configs · ${summary ? `#${summary.id}` : "…"}`}</span>
+            <span aria-hidden="true">{listOpen ? "✕" : "☰"}</span>
+          </button>
+          {listOpen && <div className="configs-scrim" onClick={() => setListOpen(false)} />}
+          <div className="split">
+            <div id="configs" className={`stack configs-col${listOpen ? " open" : ""}`}>
+              <Card title="Launch Configs" aside={<Pill tone="muted">{configs ? `${configs.length} shown` : "…"}</Pill>}>
+                {!configs && <Note tone="info">Reading the Config registry…</Note>}
+                <div className="configs">
+                  {configs?.map((c) => (
+                    <button
+                      key={c.id.toString()}
+                      className={`config${c.id === selected ? " on" : ""}`}
+                      onClick={() => selectConfig(c.id)}
+                    >
+                      <span className="config-id">#{c.id.toString()}</span>
+                      <span className="config-meta">
+                        <Mono>{fmt(c.graduationQuote, 18)}</Mono> to graduate · creator {pct(c.creatorShareBps)}
+                      </span>
+                      <span className="config-tags">
+                        {c.blocked ? <Pill tone="warn">blocked</Pill> : c.enabled ? <Pill tone="ok">enabled</Pill> : <Pill tone="muted">disabled</Pill>}
+                        {c.migrationMode === 0 ? <Pill tone="muted">concentrated</Pill> : <Pill tone="muted">compounding</Pill>}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                <p className="tiny">
+                  Config #6 is disabled and cannot fund graduation. Use Config #10. Everything on this page is read live
+                  from the registry and fee policy.
+                </p>
+              </Card>
+            </div>
 
-          <div className="stack">
-            {cardError && <Note tone="warn">{cardError}</Note>}
-            {!card && !cardError && <Card title="Launch card"><Note tone="info">Loading the selected Config…</Note></Card>}
-            {card && <LaunchCard data={card} />}
+            <div className="stack launch-card-col" ref={cardRef}>
+              {cardError && <Note tone="warn">{cardError}</Note>}
+              {!card && !cardError && <Card title="Launch card"><Note tone="info">Loading the selected Config…</Note></Card>}
+              {card && <LaunchCard data={card} />}
+            </div>
           </div>
-        </div>
+        </>
       )}
 
       {tab === "build" && (

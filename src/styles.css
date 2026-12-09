@@ -155,11 +155,33 @@ table.fee td:first-child { color: #c3cdd8; }
 .seg-partner { background: #2f8f70; }
 .seg-referral { background: #2a3540; }
 
+.configs-toggle { display: none; }
+.configs-scrim { display: none; }
+
 @media (max-width: 900px) {
   .split { grid-template-columns: 1fr; }
   .grid2 { grid-template-columns: 1fr; }
   .form { grid-template-columns: 1fr; }
   .top { flex-direction: column; align-items: flex-start; }
+
+  .configs-toggle {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    width: 100%; margin-bottom: 12px; padding: 11px 14px;
+    background: #0d1116; border: 1px solid var(--line); border-radius: 10px;
+    color: var(--ink); font: inherit; font-size: 13px; cursor: pointer;
+  }
+  .configs-scrim {
+    display: block; position: fixed; inset: 0; z-index: 39; background: rgba(5, 8, 11, .62);
+  }
+  .configs-col {
+    position: fixed; z-index: 40; top: 0; bottom: 0; left: 0;
+    width: min(86vw, 360px); padding: 14px; overflow-y: auto;
+    background: var(--bg); border-right: 1px solid var(--line);
+    box-shadow: 24px 0 48px rgba(0, 0, 0, .5);
+    transform: translateX(-102%); transition: transform .22s ease;
+  }
+  .configs-col.open { transform: none; }
+  .launch-card-col { scroll-margin-top: 12px; }
 }
 
 @media (max-width: 720px) {
