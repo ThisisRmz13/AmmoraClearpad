@@ -197,7 +197,7 @@ export default function App() {
         </div>
       )}
 
-      <footer className="foot">
+      <footer className="page-foot">
         <span>
           Ammora SDK {`0.3.9`} · chain {chain.id} · testnet only
         </span>

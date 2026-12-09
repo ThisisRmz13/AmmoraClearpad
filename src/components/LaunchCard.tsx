@@ -98,13 +98,12 @@ export const LaunchCard = ({ data }: { data: CardData }) => {
         <i className="seg-protocol" style={{ width: `${data.policy.protocolTradingFeeShareBps / 100}%` }} />
         <i className="seg-creator" style={{ width: `${Number(data.launchSplit.creatorFee) / 100}%` }} />
         <i className="seg-partner" style={{ width: `${Number(data.launchSplit.partnerFee) / 100}%` }} />
-        <i className="seg-referral" style={{ width: `${Number(data.launchSplitReferral.referralFee) / 100}%` }} />
       </div>
       <div className="fee-legend">
         <span><i className="seg-protocol" />{pct(data.policy.protocolTradingFeeShareBps)} protocol · {short(data.policy.protocolTreasury)}</span>
         <span><i className="seg-creator" />{pct(Number(data.launchSplit.creatorFee))} creator · set at launch</span>
         <span><i className="seg-partner" />{pct(Number(data.launchSplit.partnerFee))} partner · {short(c.partnerRecipient)}</span>
-        <span><i className="seg-referral" />{pct(Number(data.launchSplitReferral.referralFee))} referral unless used</span>
+        <span>{pct(Number(data.launchSplitReferral.referralFee))} referral, taken out of the protocol share if used</span>
       </div>
 
       <h3>After graduation</h3>
