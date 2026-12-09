@@ -6,6 +6,8 @@ graduation. Built on the Ammora SDK (pinned `0.3.9`) on chain `91342`.
 
 Everything on screen is read from the chain. Nothing is signed by a preview.
 
+Live: https://ammoramratoz.netlify.app
+
 ## What it adds to the stock launchpad
 
 1. **Launch card** — `launch:get-config` + `launch:fee-sharing` composed into one plain-language
@@ -45,23 +47,46 @@ Optional: `VITE_RPC_URL=https://your-giwa-rpc` to avoid the public endpoint's ra
   `creatorShareOfNonProtocolBps = 6000` authored through `launch:fee-config` →
   `launch:config-json` (or `launch:author-config`), then created by the Config owner.
 - **Graduation is two steps.** A final curve buy takes the status to `2` (ready), then a permissionless
-  `migrate()` moves liquidity to the ARL pool. `clearPad` shows both states and only enables the
+  `migrate()` moves liquidity to the ARL pool. Clearpad shows both states and only enables the
   migration call when a fresh read says it is ready.
 
 ## Layout
 
 ```
-src/lib/chain.ts    deployment, chain, public client, formatting
-src/lib/data.ts     config list, launch card, curve state, quotes, claimables
-src/lib/wallet.tsx  EIP-1193 connect, chain switch, exact approvals, receipts
-src/components/     LaunchCard, Create, Curve, Fees
-scripts/            inspect-configs (registry audit), smoke (read checks), render (no-wallet check)
+src/lib/chain.ts     deployment, chain, public client, formatting
+src/lib/data.ts      config list, launch card, curve state, quotes, claimables
+src/lib/errors.ts    one plain-language line per failed write
+src/lib/wallet.tsx   EIP-1193 connect, chain switch, exact approvals, receipts
+src/components/      LaunchCard, TeamSplit, Create, Curve, Fees
+scripts/             inspect-configs (registry audit), smoke (read checks), render (no-wallet check)
 ```
 
-## Before submitting
+## Verified end-to-end on GIWA Sepolia
 
-- Real graduation of at least one launch, with the transaction hash kept.
-- Partner address on the Config set to a wallet you control, otherwise the leaderboard and the fee
-  claim page show someone else's activity.
-- Site deployed (Netlify/Vercel), opened on a phone **without** a wallet extension.
-- Post: video, site link, explorer links, `@AmmoraHQ`.
+Every write path was exercised with a fresh wallet on chain `91342`, using testnet funds only.
+
+- Launch created on Config #10 and on Config #180.
+- The Config #10 launch graduated: `migrate()` moved its liquidity to the ARL pool.
+- ETH wrapped to WETH, then a buy and a sell on the live #180 curve.
+- Creator fees accrued in the FeeVault and were claimed; claimable returned to zero.
+
+| Step | Transaction |
+| --- | --- |
+| Buy on #180 | [`0x1eea…0363`](https://sepolia-explorer.giwa.io/tx/0x1eea782add107a7aa7462f7932230a490c32fff480153996931b1499ec660363) |
+| Sell on #180 | [`0x7324…91af`](https://sepolia-explorer.giwa.io/tx/0x7324909ca67efabc61c6ee8e13ea690a66ecb9d9969e7b1e900a534ec93e91af) |
+| Claim fees | [`0x2552…406b`](https://sepolia-explorer.giwa.io/tx/0x2552b031461de0428692db9af285a95de0f1f2920168a712c8061730a9f1406b) |
+
+The rest of the history (create, migrate, WETH deposit, approvals) is on the test wallet:
+[`0x8682…1e9E`](https://sepolia-explorer.giwa.io/address/0x8682A94A136Fa52209f2B821184ddC4f226f1e9E).
+
+## Deployed addresses (chain 91342)
+
+- Launch factory: `0x35353a2Dab7426EcCAe6f5FB267702a542ab68fA`
+- Config registry: `0x6d043014972b87406C4757a5f2d655A24e0b0aF9`
+- FeeVault: `0x414Be4a093fDFd7292dCa95C4D6fdD3905Ee6800`
+- WETH (quote token): `0x4200000000000000000000000000000000000006`
+
+## Submit
+
+Post the video, the site link, the explorer links above, and tag `@AmmoraHQ`; then submit the site
+link on https://ammora.org/builders.
