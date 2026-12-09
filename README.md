@@ -6,7 +6,7 @@ graduation. Built on the Ammora SDK (pinned `0.3.9`) on chain `91342`.
 
 Everything on screen is read from the chain. Nothing is signed by a preview.
 
-Live: https://ammoramratoz.netlify.app
+Live: https://ammora-clearpad.vercel.app
 
 ## What it adds to the stock launchpad
 
