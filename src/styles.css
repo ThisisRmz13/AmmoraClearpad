@@ -101,7 +101,7 @@ input {
 
 .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
 .plan { margin-top: 6px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 12px; background: #0c1116; }
-.foot { margin-top: 16px; padding-top: 10px; border-top: 1px solid #1a2027; }
+.foot { margin-top: 16px; padding-top: 10px; border-top: 1px solid #1a2027; display: flex; justify-content: space-between; align-items: baseline; gap: 4px 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--dim); }
 
 .configs { display: grid; gap: 8px; margin-top: 8px; }
 .config {
@@ -157,6 +157,7 @@ table.fee td:first-child { color: #c3cdd8; }
 
 .configs-toggle { display: none; }
 .configs-scrim { display: none; }
+.drawer-close { display: none; }
 
 @media (max-width: 900px) {
   .split { grid-template-columns: 1fr; }
@@ -175,12 +176,18 @@ table.fee td:first-child { color: #c3cdd8; }
   }
   .configs-col {
     position: fixed; z-index: 40; top: 0; bottom: 0; left: 0;
-    width: min(86vw, 360px); padding: 14px; overflow-y: auto;
+    width: min(86vw, 360px); padding: 14px; gap: 10px; overflow-y: auto;
     background: var(--bg); border-right: 1px solid var(--line);
     box-shadow: 24px 0 48px rgba(0, 0, 0, .5);
     transform: translateX(-102%); transition: transform .22s ease;
   }
   .configs-col.open { transform: none; }
+  .configs-toggle[aria-expanded="true"] { visibility: hidden; }
+  .drawer-close {
+    display: flex; align-items: center; justify-content: flex-end;
+    background: none; border: 0; color: var(--dim); font: inherit;
+    font-size: 12.5px; padding: 0; cursor: pointer;
+  }
   .launch-card-col { scroll-margin-top: 12px; }
 }
 

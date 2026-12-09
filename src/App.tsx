@@ -37,11 +37,13 @@ export default function App() {
 
   useEffect(() => {
     if (selected === undefined) return;
+    let stale = false;
     setCard(undefined);
     setCardError(undefined);
     loadCard(selected, wallet.address)
-      .then(setCard)
-      .catch((e) => setCardError(describeError(e, "Reading the launch card")));
+      .then((data) => { if (!stale) setCard(data); })
+      .catch((e) => { if (!stale) setCardError(describeError(e, "Reading the launch card")); });
+    return () => { stale = true; };
   }, [selected, wallet.address]);
 
   const summary = useMemo(() => configs?.find((c) => c.id === selected), [configs, selected]);
@@ -119,6 +121,7 @@ export default function App() {
           {listOpen && <div className="configs-scrim" onClick={() => setListOpen(false)} />}
           <div className="split">
             <div id="configs" className={`stack configs-col${listOpen ? " open" : ""}`}>
+              <button className="drawer-close" onClick={() => setListOpen(false)}>✕ Close</button>
               <Card title="Launch Configs" aside={<Pill tone="muted">{configs ? `${configs.length} shown` : "…"}</Pill>}>
                 {!configs && <Note tone="info">Reading the Config registry…</Note>}
                 <div className="configs">
