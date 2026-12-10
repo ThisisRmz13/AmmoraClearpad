@@ -193,7 +193,10 @@ export default function App() {
 
       {tab === "fees" && (
         <div className="narrow">
-          <Fees quoteToken={(card?.config.quoteToken ?? "0x4200000000000000000000000000000000000006") as `0x${string}`} />
+          <Fees
+            quoteToken={(card?.config.quoteToken ?? "0x4200000000000000000000000000000000000006") as `0x${string}`}
+            protocolShareBps={card?.policy.protocolTradingFeeShareBps}
+          />
         </div>
       )}
 

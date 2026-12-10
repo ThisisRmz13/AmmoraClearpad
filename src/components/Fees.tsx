@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { buildClaimFeeVault, feeVaultAbi } from "@ammora-protocol/sdk";
-import { addrUrl, fmt, short } from "../lib/chain";
+import { addrUrl, fmt, pct, short } from "../lib/chain";
 import { feeVaultAddress, tokenMeta } from "../lib/data";
 import { launch, publicClient } from "../lib/chain";
 import { describeError } from "../lib/errors";
 import { useWallet } from "../lib/wallet";
 import { Btn, Card, Link, Mono, Note, Row, TxLink } from "../ui";
 
-export const Fees = ({ quoteToken }: { quoteToken: `0x${string}` }) => {
+export const Fees = ({ quoteToken, protocolShareBps }: { quoteToken: `0x${string}`; protocolShareBps?: number }) => {
   const wallet = useWallet();
+  const nonProtocolBps = protocolShareBps === undefined ? undefined : 10000 - protocolShareBps;
   const [vault, setVault] = useState<`0x${string}`>();
   const [meta, setMeta] = useState<{ decimals: number; symbol: string }>();
   const [owed, setOwed] = useState<bigint>();
@@ -88,7 +89,7 @@ export const Fees = ({ quoteToken }: { quoteToken: `0x${string}` }) => {
       <Card title="Where the money comes from">
         <ul className="list">
           <li>Every curve trade pays a fee; {""}
-            <Mono>{(100 - 20).toString()}%</Mono> of it is split between the token creator and the Config's partner
+            <Mono>{nonProtocolBps === undefined ? "…" : pct(nonProtocolBps)}</Mono> of it is split between the token creator and the Config's partner
             recipient. The protocol takes the rest.</li>
           <li>After graduation, creator fees are paid through the creator's LP position instead of directly.</li>
           <li>The amounts above are read from the vault at the latest block. A trade only counts once it is mined.</li>
