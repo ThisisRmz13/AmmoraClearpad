@@ -33,7 +33,7 @@ connected actions require MetaMask (or any EIP-1193 wallet) on chain 91342.
 
 Optional: `VITE_RPC_URL=https://your-giwa-rpc` to avoid the public endpoint's rate limits.
 
-## Three facts that change the plan
+## Design notes
 
 - **Config #6 is blocked for new launches.** Ammora's own team-config example still points at
   template 6; its curve cannot reserve enough base tokens for graduation
@@ -46,6 +46,8 @@ Optional: `VITE_RPC_URL=https://your-giwa-rpc` to avoid the public endpoint's ra
   protocol takes 2,000, the creator 6,400, the partner 1,600. A 60/40 team split needs
   `creatorShareOfNonProtocolBps = 6000` authored through `launch:fee-config` →
   `launch:config-json` (or `launch:author-config`), then created by the Config owner.
+  Trading fee is 1.25% because Config #10 is the approved, graduation-qualified Config; the app
+  only uses fees supported by the Config.
 - **Graduation is two steps.** A final curve buy takes the status to `2` (ready), then a permissionless
   `migrate()` moves liquidity to the ARL pool. Clearpad shows both states and only enables the
   migration call when a fresh read says it is ready.
@@ -61,6 +63,15 @@ src/components/      LaunchCard, TeamSplit, Create, Curve, Fees
 scripts/             inspect-configs (registry audit), smoke (read checks), render (no-wallet check)
 ```
 
+## Testnet walkthrough
+
+1. Connect a wallet on chain 91342 (GIWA Sepolia).
+2. Create a launch on Config #10.
+3. Buy on the curve (preview the quote first, then sign).
+4. Sell.
+5. Graduate: the final buy sets status 2, then call `migrate()`.
+6. Claim fees on the Fees tab.
+
 ## Verified end-to-end on GIWA Sepolia
 
 Every write path was exercised with a fresh wallet on chain `91342`, using testnet funds only.
@@ -72,6 +83,8 @@ Every write path was exercised with a fresh wallet on chain `91342`, using testn
 
 | Step | Transaction |
 | --- | --- |
+| Create launch (Config #10) | [`0x8096…2eaf`](https://sepolia-explorer.giwa.io/tx/0x809667641d09bdfe3688d05bfe5127bc4a045d29b9663ab3884acfac05642eaf) |
+| Migrate (graduation) | [`0xf37f…888f`](https://sepolia-explorer.giwa.io/tx/0xf37fd5fdbab5c8603484a4721bfd8d3deeb1e6d05b44f35b4dc84d44dc30888f) |
 | Buy on #180 | [`0x1eea…0363`](https://sepolia-explorer.giwa.io/tx/0x1eea782add107a7aa7462f7932230a490c32fff480153996931b1499ec660363) |
 | Sell on #180 | [`0x7324…91af`](https://sepolia-explorer.giwa.io/tx/0x7324909ca67efabc61c6ee8e13ea690a66ecb9d9969e7b1e900a534ec93e91af) |
 | Claim fees | [`0x2552…406b`](https://sepolia-explorer.giwa.io/tx/0x2552b031461de0428692db9af285a95de0f1f2920168a712c8061730a9f1406b) |
@@ -86,7 +99,3 @@ The rest of the history (create, migrate, WETH deposit, approvals) is on the tes
 - FeeVault: `0x414Be4a093fDFd7292dCa95C4D6fdD3905Ee6800`
 - WETH (quote token): `0x4200000000000000000000000000000000000006`
 
-## Submit
-
-Post the video, the site link, the explorer links above, and tag `@AmmoraHQ`; then submit the site
-link on https://ammora.org/builders.

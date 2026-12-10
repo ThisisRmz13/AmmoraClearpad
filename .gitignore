@@ -5,3 +5,4 @@ dist/
 configs.json
 *.local
 .DS_Store
+design/
